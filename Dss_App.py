@@ -379,27 +379,27 @@ with st.container():
     with q2:
         st.write("")
         st.write("")
-       b_load, b_new, b_del = st.columns(3)
+        b_load, b_new, b_del = st.columns(3)
         if b_load.button("Load", use_container_width=True):
             apply_problem_to_state(chosen_problem, st.session_state.saved_store[chosen_problem])
             st.rerun()
         if b_new.button("+ New", use_container_width=True):
             apply_problem_to_state("Custom Decision (Blank)", TEMPLATES["Custom Decision (Blank)"])
             st.rerun()
-            if b_del.button("🗑️", use_container_width=True, help="Delete selected saved problem"):
-        if chosen_problem == "Custom Decision (Blank)":
-            st.toast("Cannot delete the default blank template.", icon="⚠️")
-        elif chosen_problem in st.session_state.saved_store and len(st.session_state.saved_store) > 1:
-            del st.session_state.saved_store[chosen_problem]
-            persist_store(st.session_state.saved_store)
-            next_key = list(st.session_state.saved_store.keys())[0]
-            apply_problem_to_state(next_key, st.session_state.saved_store[next_key])
-            st.toast(f"Deleted '{chosen_problem}'", icon="🗑️")
-            st.rerun()
+        if b_del.button("🗑️", use_container_width=True, help="Delete selected saved problem"):
+            if chosen_problem == "Custom Decision (Blank)":
+                st.toast("Cannot delete the default blank template.", icon="⚠️")
+            elif chosen_problem in st.session_state.saved_store and len(st.session_state.saved_store) > 1:
+                del st.session_state.saved_store[chosen_problem]
+                persist_store(st.session_state.saved_store)
+                next_key = list(st.session_state.saved_store.keys())[0]
+                apply_problem_to_state(next_key, st.session_state.saved_store[next_key])
+                st.toast(f"Deleted '{chosen_problem}'", icon="🗑️")
+                st.rerun()
     with q3:
         st.write("")
         st.write("")
-        save_title = st.text_input("Save as...", value=st.session_state.get("company_name", "My Decision"), label_visibility="collapsed")
+        save_title = st.text_input("Save as...", value=st.session_state.get("active_name", "My Decision"), label_visibility="collapsed")
     with q4:
         st.write("")
         st.write("")
