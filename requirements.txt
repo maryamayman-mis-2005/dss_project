@@ -3,3 +3,4 @@ pandas
 numpy
 pyarrow
 plotly
+scikit-criteria>=0.9.0
