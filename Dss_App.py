@@ -370,10 +370,21 @@ if "criteria_df" not in st.session_state:
 # ---------------------------------------------------------------------------
 # Top Bar: Language Toggle + World-Class Hero Header
 # ---------------------------------------------------------------------------
-top_l, top_r = st.columns([5, 1.2])
-with top_r:
-    lang_choice = st.radio("Language / اللغة", ["English", "العربية"], horizontal=True, label_visibility="collapsed")
-    lang = "ar" if lang_choice == "العربية" else "en"
+top_l, top_en, top_ar = st.columns([3.6, 1.2, 1.2])
+with top_l:
+    st.markdown(
+        '<div style="font-size:0.95rem;font-weight:700;color:#1E3A8A;padding-top:0.45rem;">🌐 Language / اللغة</div>',
+        unsafe_allow_html=True,
+    )
+with top_en:
+    if st.button("🇬🇧 English", type="primary" if st.session_state.lang == "en" else "secondary", use_container_width=True, key="btn_lang_en"):
+        st.session_state.lang = "en"
+        st.rerun()
+with top_ar:
+    if st.button("🇪🇬 العربية", type="primary" if st.session_state.lang == "ar" else "secondary", use_container_width=True, key="btn_lang_ar"):
+        st.session_state.lang = "ar"
+        st.rerun()
+lang = st.session_state.lang
 T = TXT[lang]
 
 dir_css = "direction: rtl; text-align: right;" if lang == "ar" else "direction: ltr; text-align: left;"
@@ -381,7 +392,7 @@ st.markdown(
     f"""
 <style>
     .stApp {{ background-color: #F4F7FB; }}
-    .block-container {{ padding-top: 1.4rem; {dir_css} }}
+    .block-container {{ padding-top: 2.2rem; {dir_css} }}
     .hero-banner {{
         background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2563EB 100%);
         padding: 1.5rem 2rem; border-radius: 18px; color: white; margin-bottom: 1.2rem;
