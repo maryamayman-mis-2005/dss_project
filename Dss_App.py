@@ -299,6 +299,7 @@ def compute_uncertainty_analysis(
     probs_tuple: tuple,
     alternatives_tuple: tuple,
     states_tuple: tuple,
+    alpha: float = 0.70,
 ):
     P = np.array(payoff_values, dtype=float)
     probs = np.array(probs_tuple, dtype=float)
@@ -307,6 +308,8 @@ def compute_uncertainty_analysis(
 
     maximax = P.max(axis=1)
     maximin = P.min(axis=1)
+    laplace = P.mean(axis=1)
+    hurwicz = alpha * maximax + (1.0 - alpha) * maximin
     col_best = P.max(axis=0)
     regret_matrix = col_best - P
     max_regret = regret_matrix.max(axis=1)
@@ -318,6 +321,8 @@ def compute_uncertainty_analysis(
             "Maximax": np.round(maximax, 2),
             "Maximin": np.round(maximin, 2),
             "Max Regret": np.round(max_regret, 2),
+            "Laplace": np.round(laplace, 2),
+            f"Hurwicz (α={alpha:.2f})": np.round(hurwicz, 2),
             "EMV": np.round(emv, 2),
             "EMV Rank": pd.Series(emv).rank(ascending=False, method="min").astype(int),
         }
@@ -330,6 +335,8 @@ def compute_uncertainty_analysis(
         "Maximax": alts[int(np.argmax(maximax))],
         "Maximin": alts[int(np.argmax(maximin))],
         "Minimax Regret": alts[int(np.argmin(max_regret))],
+        "Laplace": alts[int(np.argmax(laplace))],
+        "Hurwicz": alts[int(np.argmax(hurwicz))],
         "EMV": alts[int(np.argmax(emv))],
     }
     return regret_df, res_df, winners
@@ -557,6 +564,13 @@ with left_col:
         st.session_state.payoff_data_df = edited_payoff.copy()
         for st_name in state_names:
             edited_payoff[st_name] = pd.to_numeric(edited_payoff[st_name], errors="coerce").fillna(0.0)
+        hurwicz_alpha = st.slider(
+            "Hurwicz Realism Coefficient (α) — 1 = Optimistic, 0 = Conservative",
+            min_value=0.0,
+            max_value=1.0,
+            value=0.70,
+            step=0.05,
+        )
 
     with tab_io:
         st.caption("Download your decision problem as JSON or upload a saved file anytime:")
@@ -611,6 +625,7 @@ regret_df, unc_res, unc_winners = compute_uncertainty_analysis(
     tuple(norm_probs.tolist()),
     alts_tuple,
     tuple(state_names),
+    alpha=hurwicz_alpha,
 )
 
 best_dm = dm_res.iloc[0]
@@ -650,6 +665,8 @@ with right_col:
     u_c2.metric("Maximin (Safe)", unc_winners["Maximin"])
     u_c1.metric("Maximax (Optimistic)", unc_winners["Maximax"])
     u_c2.metric("Minimax Regret", unc_winners["Minimax Regret"])
+    u_c1.metric("Laplace (Equal Prob)", unc_winners["Laplace"])
+    u_c2.metric(f"Hurwicz (α={hurwicz_alpha:.2f})", unc_winners["Hurwicz"])
 
     if best_dm["Alternative"] == best_emv["Alternative"]:
         st.success(f"**Consensus:** Both Decision Matrix & EMV recommend **{best_dm['Alternative']}**.")
