@@ -392,7 +392,7 @@ st.markdown(
     f"""
 <style>
     .stApp {{ background-color: #F4F7FB; }}
-    .block-container {{ padding-top: 2.2rem; {dir_css} }}
+    .block-container {{ padding-top: 4.5rem; {dir_css} }}
     .hero-banner {{
         background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #2563EB 100%);
         padding: 1.5rem 2rem; border-radius: 18px; color: white; margin-bottom: 1.2rem;
